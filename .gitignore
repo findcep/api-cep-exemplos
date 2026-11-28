@@ -1,0 +1,42 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Variáveis de ambiente com o seu ENDPOINT e o seu FID
+.env
+.env.*
+
+# Node.js
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# PHP
+vendor/
+composer.lock
+
+# Java
+*.class
+
+# .NET
+bin/
+obj/
+
+# Go, C, Objective-C (binários)
+/api-cep/c-libcurl/cep
+/api-cep/objective-c/cep
+
+# Dart
+.dart_tool/
+pubspec.lock
+
+# OCaml
+_build/
+
+# Editores
+.idea/
+.vscode/

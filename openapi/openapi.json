@@ -1,0 +1,3009 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "FindCEP API",
+    "description": "`Requerimentos:` <ol><p>É obrigatório realizar a assinatura de um plano e auto-identificar-se em todas as <b>consultas</b> na API FindCEP com o header `Referer:`</p><ul><li><u>Período de Avaliação/Trial</u>: todo trial recebe um `FID`. Informe o `FID` no Referer (no backend) ou use o site cadastrado (no navegador). Para desenvolver antes da contratação, use o ambiente público `https://example.api.findcep.com` com o FID `E1NHRO71JEONCF`, que tem uma amostra dos dados.</li><br /><li><u>Em Produção</u>: Informe no Referer os parâmetros `FID` e/ou `CLIENT_ID` enviado por email após o endpoint exclusivo do cliente ter sido provisionado (máximo 24h após a assinatura).</li><li>Ao utilizar uma aplicação frontend como javascript, forçar o uso do header `Referer` pode causar bloqueios pelo browser/framework causando o erro 401, por padrão o browser já irá informar no `Referer` a url do site automaticamente. Caso continue recebendo o código 401 entre em contato com o suporte.</li></ul></ol></p>",
+    "termsOfService": "https://www.findcep.com/termos-e-condicoes",
+    "contact": {
+      "email": "suporte@findcep.com"
+    },
+    "version": "1.8.3"
+  },
+  "servers": [
+    {
+      "url": "{SCHEME}://{CLIENT_ID}-{CLIENT_URL_HASH}.api.findcep.com",
+      "description": "Não utilize os endpoint trial, example, demo em produção.",
+      "variables": {
+        "SCHEME": {
+          "enum": [
+            "http",
+            "https"
+          ],
+          "default": "https"
+        },
+        "CLIENT_ID": {
+          "default": "demo",
+          "description": "Em produção, utilize o código enviado por email após realizar a assinatura."
+        },
+        "CLIENT_URL_HASH": {
+          "default": "50f1e50fa2620ae7",
+          "description": "Codigo randomico para dinamizar a url de acesso aumentado a segurança do endpoint."
+        },
+        "FID": {
+          "default": "E1NHRO71JEONCF"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "API CEP",
+      "description": "Busca Endereço por CEP - Todos os Planos."
+    },
+    {
+      "name": "API Endereço",
+      "description": "Busca CEP por Endereço - Plano Enterprise sob consulta."
+    },
+    {
+      "name": "API Endereço V2",
+      "description": "Base mais completa do Brasil contendo as localidades não mapeadas pelos Correios - Em Homologação - preço sob consulta."
+    },
+    {
+      "name": "API Faixa de CEP",
+      "description": "Busca a Faixa de CEP por CEP ou CODIGO_IBGE, Exporta dados em CSV, Calcula distancia de raio, rota e pedagio - Em homologação - preço sob consulta."
+    },
+    {
+      "name": "API Geolocalização",
+      "description": "Busca de latitude e longitude por CEP - a partir do Plano Starter"
+    },
+    {
+      "name": "API Geo Distance",
+      "description": "Cacula a distância entre dois endereços, por CEP e/ou latitude e longitude. - a partir do Plano Business"
+    },
+    {
+      "name": "API Localidades",
+      "description": "Busca por Estados, Cidades, Bairros e Codigo IBGE - a partir do Plano Corporate"
+    },
+    {
+      "name": "API Routes",
+      "description": "Encontre a distancia e a rota entre dois pontos - preço sob consulta."
+    },
+    {
+      "name": "API Consumo",
+      "description": "Relatório de uso da API na data atual e dos últimos (3) meses."
+    }
+  ],
+  "paths": {
+    "/v1/cep/{cep}.json": {
+      "get": {
+        "operationId": "cep",
+        "tags": [
+          "API CEP"
+        ],
+        "summary": "Busca de endereço por CEP",
+        "description": "Returns a map with address.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "cep",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cep"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cep/removido/{cep_removido}.json": {
+      "get": {
+        "operationId": "cep_removido",
+        "tags": [
+          "API CEP"
+        ],
+        "summary": "busca de CEP que foi excluido da base oficial dos correios desde 2015.",
+        "description": "Returns a map with address.<br> Lista de ceps removidos.<br> [11680000, 35570000, 62500000, 95180000, 13480637, 90040440, 77020902]",
+        "parameters": [
+          {
+            "name": "cep_removido",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "11680000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cep"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/endereco/pesquisa": {
+      "post": {
+        "operationId": "pesquisa_endereco_template",
+        "tags": [
+          "API Endereço"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/endereco/template/codigo_ibge": {
+      "post": {
+        "operationId": "template_pesquisa_endereco_codigo_ibge",
+        "tags": [
+          "API Endereço"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplateCodigoIbge"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/endereco/template/uf": {
+      "post": {
+        "operationId": "template_pesquisa_endereco_uf",
+        "tags": [
+          "API Endereço"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplateUf"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/endereco/template/uf/cidade": {
+      "post": {
+        "operationId": "template_pesquisa_endereco_uf_cidade",
+        "tags": [
+          "API Endereço"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplateUfCidade"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/csv/customized/sap": {
+      "get": {
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data customized for customer",
+        "description": "export all data customized for customer in csv format",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSV"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/csv/default": {
+      "get": {
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data default",
+        "description": "export all data default in csv format",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSV"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/csv/geolocation": {
+      "get": {
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data including geolocation",
+        "description": "export all data including geolocation in csv format",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSV"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/csv/radius/from/lat/{lat}/lon/{lon}": {
+      "get": {
+        "operationId": "csv_radius_distance_latlon",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "NOT IMPLEMENTED YET",
+        "description": "export all data including radius distance for each location (postal code range) calculated from the given latitude and longitude in json format with the possibility to filter by radius and state codes",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.56",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-46.64",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSV"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/csv/route/from/lat/{lat}/lon/{lon}": {
+      "get": {
+        "operationId": "csv_route_distance_latlon",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "NOT IMPLEMETED YET",
+        "description": "export all data, including the route distance for each location (postal code range) calculated from the latitude and longitude provided in csv format",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.56",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-46.64",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSV"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/csv/toll_route/from/lat/{lat}/lon/{lon}": {
+      "get": {
+        "operationId": "csv_toll_route_distance_latlon",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "NOT IMPLEMENTED YET",
+        "description": "export all data, including the toll price and the route distance for each location (postal code range) calculated from the latitude and longitude provided",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.56",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-46.64",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSV"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/json/customized/sap": {
+      "get": {
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data customized for customer",
+        "description": "export all data customized for customer in json format",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/json/default": {
+      "get": {
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data default in json format",
+        "description": "export all data default in json format",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/json/geolocation": {
+      "get": {
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data including geolocation in json format",
+        "description": "export all data including geolocation in json format",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/json/radius/from/lat/{lat}/lon/{lon}": {
+      "get": {
+        "operationId": "json_radius_distance_latlon",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data including radius distance",
+        "description": "export all data including radius distance for each location (postal code range) calculated from the given latitude and longitude in json format with the possibility to filter by radius and state codes",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.56",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-46.64",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filter_states_code",
+            "example": "sp-mg",
+            "schema": {
+              "type": "string",
+              "pattern": "^([a-zA-Z]{2}\\-?)+$"
+            },
+            "description": "Filter results by state code"
+          },
+          {
+            "in": "query",
+            "name": "filter_radius",
+            "example": 100,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "description": "Filter results by radius in km.",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/json/route/from/lat/{lat}/lon/{lon}": {
+      "get": {
+        "operationId": "json_route_distance_latlon",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data including route distance",
+        "description": "export all data, including the route distance for each location (postal code range) calculated from the latitude and longitude provided in json format",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.56",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-46.64",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/export/json/toll_route/from/lat/{lat}/lon/{lon}": {
+      "get": {
+        "operationId": "json_toll_route_distance_latlon",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "export all data including toll price and route distance",
+        "description": "export all data, including the toll price and the route distance for each location (postal code range) calculated from the latitude and longitude provided in json format",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.56",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-46.64",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/faixadecep/search/ibge_code/{ibge_code}": {
+      "get": {
+        "operationId": "faixadecep_search_ibge_code",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "search ibge code",
+        "description": "search ibge code",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ibge_code",
+            "in": "path",
+            "description": "Informe o Codigo IBGE",
+            "example": "5300108",
+            "required": true,
+            "schema": {
+              "maxLength": 7,
+              "minLength": 7,
+              "pattern": "^[0-9]{7}$",
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/faixadecep/search/postal_code/{postal_code}": {
+      "get": {
+        "operationId": "faixadecep_search_postal_code",
+        "tags": [
+          "API Faixa de CEP"
+        ],
+        "summary": "search postal code",
+        "description": "search any postal code in range database",
+        "parameters": [
+          {
+            "name": "postal_code",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/cep/{cep}": {
+      "get": {
+        "operationId": "geolocation_cep",
+        "tags": [
+          "API Geolocalização"
+        ],
+        "summary": "Busca de latitude e longitude por CEP",
+        "description": "Returns a map with geo coordinates.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "cep",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/distance/from/cep/{cep_from}/to/cep/{cep_to}": {
+      "get": {
+        "operationId": "geolocation_distance_cep_to_cep",
+        "tags": [
+          "API Geo Distance"
+        ],
+        "summary": "Retorna a distância aproximada entre CEP.",
+        "description": "Returns a distance between two cep.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "cep_from",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cep_to",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "05632020",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/distance/from/cep/{cep_from}/to/latlon/{latlon_to}": {
+      "get": {
+        "operationId": "geolocation_distance_cep_to_latlon",
+        "tags": [
+          "API Geo Distance"
+        ],
+        "summary": "Retorna a distância aproximada entre o CEP e a coordenada.",
+        "description": "Returns a distance between two cep.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "cep_from",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "latlon_to",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.533198,-46.661330",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9},-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/distance/from/latlon/{latlon_from}/to/latlon/{latlon_to}": {
+      "get": {
+        "operationId": "geolocation_distance_latlon_to_latlon",
+        "tags": [
+          "API Geo Distance"
+        ],
+        "summary": "Retorna a distância entre coodenadas.",
+        "description": "Returns a distance between two cep.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "latlon_from",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-11.00,11.00",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9},-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "latlon_to",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "10.00,-10.00",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9},-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/distance/from/cep/{cep_from}/to/cep/{cep_to}/approximate/{approximate}": {
+      "get": {
+        "operationId": "geolocation_distance_cep_to_cep_approximate",
+        "tags": [
+          "API Geo Distance"
+        ],
+        "summary": "Retorna a distância media linear aproximada entre CEP com percentual de acrescimo na distancia para simular um calculo de rota.",
+        "description": "Returns a distance between two cep.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "cep_from",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cep_to",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "05632020",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "approximate",
+            "in": "path",
+            "description": "Informe a porcentagem de ajuste na distancia (simulando uma rota)",
+            "example": "35",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/distance/from/cep/{cep_from}/to/latlon/{latlon_to}/approximate/{approximate}": {
+      "get": {
+        "operationId": "geolocation_distance_cep_to_latlon_approximate",
+        "tags": [
+          "API Geo Distance"
+        ],
+        "summary": "Retorna a distância linear aproximada entre o CEP e a coordenada com percentual de acrescimo na distancia para simular um calculo de rota.",
+        "description": "Returns a distance between two cep.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "cep_from",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "01234000",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 8,
+              "pattern": "^[0-9]{8}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "latlon_to",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-23.533198,-46.661330",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9},-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "approximate",
+            "in": "path",
+            "description": "Informe a porcentagem de ajuste na distancia (simulando uma rota)",
+            "example": "35",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geolocation/distance/from/latlon/{latlon_from}/to/latlon/{latlon_to}/approximate/{approximate}": {
+      "get": {
+        "operationId": "geolocation_distance_latlon_to_latlon_approximate",
+        "tags": [
+          "API Geo Distance"
+        ],
+        "summary": "Retorna a distância linear entre coodenadas com percentual de acrescimo na distancia para simular um calculo de rota.",
+        "description": "Returns a distance between two cep.<br> Lista de ceps para validar todos os campos de retorno.<br> [01234000, 99945970, 01010000, 14740000, 61603970, 60150901, 12918991, 99999999]",
+        "parameters": [
+          {
+            "name": "latlon_from",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "-11.00,11.00",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9},-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "latlon_to",
+            "in": "path",
+            "description": "Informe as Coordenadas",
+            "example": "10.00,-10.00",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9},-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "approximate",
+            "in": "path",
+            "description": "Informe a porcentagem de ajuste na distancia (simulando uma rota)",
+            "example": "35",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeolocationCEP"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/estados": {
+      "get": {
+        "operationId": "localidades_estado",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Exibe Lista dos Estados",
+        "description": "Returns a list of states",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estados"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/estado/{uf}/cidades": {
+      "get": {
+        "operationId": "localidades_estado_cidade",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Exibe Lista das Cidades por Estado",
+        "description": "Returns a list of Cities per State",
+        "parameters": [
+          {
+            "name": "uf",
+            "in": "path",
+            "description": "State",
+            "required": true,
+            "example": "sp",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 2,
+              "pattern": "^[a-zA-Z]{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cidades"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/estado/{uf}/cidade/{cidade_key}/bairros": {
+      "get": {
+        "operationId": "localidades_estado_cidade_bairro",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Exibe Lista de Bairros por UF/CIDADE",
+        "description": "Returns a map of bairros",
+        "parameters": [
+          {
+            "name": "uf",
+            "in": "path",
+            "description": "State",
+            "required": true,
+            "example": "sp",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 2,
+              "pattern": "^[a-zA-Z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cidade_key",
+            "in": "path",
+            "description": "City Normalized String",
+            "required": true,
+            "example": "bebedouro",
+            "schema": {
+              "pattern": "^[a-zA-Z0-9à-üÀ-Ü\\+\\,\\-\\']+$",
+              "minLength": 3,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bairros"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/cidade/{cidade_hash}/bairros": {
+      "get": {
+        "operationId": "localidades_cidade_hashed_bairros",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Exibe Lista dos Bairros por CIDADE",
+        "description": "Returns a map of bairros",
+        "parameters": [
+          {
+            "name": "cidade_hash",
+            "in": "path",
+            "description": "cidade hashed",
+            "required": true,
+            "example": "ce474f7c7f",
+            "schema": {
+              "minLength": 10,
+              "maxLength": 10,
+              "pattern": "^[a-zA-Z0-9]{10}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bairros"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/estado/{uf}/cidade/{cidade_key}/ibge": {
+      "get": {
+        "operationId": "localidades_estado_cidade_key_ibge",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Busca Código IBGE por UF/CIDADE",
+        "description": "Returns a IBGE code id",
+        "parameters": [
+          {
+            "name": "uf",
+            "in": "path",
+            "description": "State",
+            "required": true,
+            "example": "sp",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 2,
+              "pattern": "^[a-zA-Z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cidade_key",
+            "in": "path",
+            "description": "City Normalized String",
+            "required": true,
+            "example": "bebedouro",
+            "schema": {
+              "pattern": "^[a-zA-Z0-9à-üÀ-Ü\\+\\,\\-\\']+$",
+              "minLength": 3,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ibge"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/cidade/{cidade_hash}/ibge": {
+      "get": {
+        "operationId": "localidades_estado_cidade_hashed_ibge",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Busca Código IBGE por UF/CIDADE",
+        "description": "Returns a IBGE code id",
+        "parameters": [
+          {
+            "name": "cidade_hash",
+            "in": "path",
+            "description": "cidade hashed",
+            "required": true,
+            "example": "ce474f7c7f",
+            "schema": {
+              "minLength": 10,
+              "maxLength": 10,
+              "pattern": "^[a-zA-Z0-9]{10}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ibge"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/codigo/{codigo_ibge}/municipio": {
+      "get": {
+        "operationId": "localidades_codigo_ibge_municipio",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Busca Informacoes do Municipio por Codigo IBGE",
+        "description": "Returns a IBGE code id",
+        "parameters": [
+          {
+            "name": "codigo_ibge",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "5300108",
+            "required": true,
+            "schema": {
+              "maxLength": 7,
+              "minLength": 7,
+              "pattern": "^[0-9]{7}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ibge"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/codigo/{codigo_ibge}/distritos": {
+      "get": {
+        "operationId": "localidades_codigo_ibge_distritos",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Busca Distritos por Codigo IBGE",
+        "description": "Returns a IBGE code id",
+        "parameters": [
+          {
+            "name": "codigo_ibge",
+            "in": "path",
+            "description": "Informe o CEP",
+            "example": "5300108",
+            "required": true,
+            "schema": {
+              "maxLength": 7,
+              "minLength": 7,
+              "pattern": "^[0-9]{7}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ibge"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/paises": {
+      "get": {
+        "operationId": "localidades_paises",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Exibe Lista dos Paises",
+        "description": "Returns a list of countries",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/localidades/distritos": {
+      "get": {
+        "operationId": "localidades_distritos",
+        "tags": [
+          "API Localidades"
+        ],
+        "summary": "Exibe Lista dos Distritos",
+        "description": "Returns a list of district",
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/routes/from/latlon/{origin}/to/latlon/{destination}": {
+      "get": {
+        "operationId": "routes_latlon_to_latlon",
+        "tags": [
+          "API Routes"
+        ],
+        "summary": "Encontre a rota e a distancia entre dois pontos geograficos.",
+        "description": "Rotas",
+        "security": [
+          {
+            "Authorization": []
+          },
+          {
+            "Referer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "path",
+            "description": "Informe as Coordenadas LatLon",
+            "example": "-20.94849,-48.48187",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}\\,-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "destination",
+            "in": "path",
+            "description": "Informe as Coordenadas LatLon",
+            "example": "-21.40879,-48.50516",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}\\,-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/routes/from/latlon/{origin}/to/latlon/{destination}/by/{model}": {
+      "get": {
+        "operationId": "routes_latlon_to_latlon_by_model",
+        "tags": [
+          "API Routes"
+        ],
+        "summary": "Encontre a rota por modelo e a distancia entre dois pontos geograficos.",
+        "description": "Rotas",
+        "security": [
+          {
+            "Authorization": []
+          },
+          {
+            "Referer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "origin",
+            "in": "path",
+            "description": "Informe as Coordenadas LatLon",
+            "example": "-20.94849,-48.48187",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}\\,-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "destination",
+            "in": "path",
+            "description": "Informe as Coordenadas LatLon",
+            "example": "-21.40879,-48.50516",
+            "required": true,
+            "schema": {
+              "minLength": 3,
+              "pattern": "^-?[0-9]{1,3}\\.[0-9]{0,9}\\,-?[0-9]{1,3}\\.[0-9]{0,9}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "path",
+            "description": "Informe o modelo [auto, cycling, walking]",
+            "example": "auto",
+            "required": true,
+            "schema": {
+              "minLength": 4,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Json"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/consumo/cliente/{client_id}/fid/{fid}": {
+      "get": {
+        "operationId": "consumo_client_fid",
+        "tags": [
+          "API Consumo"
+        ],
+        "summary": "Relatório de Uso da API",
+        "description": "Retorna o consumo atual e dos últimos (3) mêses.",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "description": "Informe o parametro CLIENT_ID",
+            "example": "trial",
+            "required": true,
+            "schema": {
+              "minLength": 5,
+              "pattern": "^[a-zA-Z0-9\\-\\_]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fid",
+            "in": "path",
+            "description": "Informe o parâmetro FID",
+            "example": "XXXXXXXXXX",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9]+$",
+              "minLength": 10,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consumo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Parameters CLIENT_ID and FID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoInvalido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Parameter Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/endereco/pesquisa": {
+      "post": {
+        "operationId": "v2_pesquisa_endereco_template",
+        "tags": [
+          "API Endereço V2"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/endereco/template/codigo_ibge": {
+      "post": {
+        "operationId": "v2_template_pesquisa_endereco_codigo_ibge",
+        "tags": [
+          "API Endereço V2"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplateCodigoIbge"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/endereco/template/uf": {
+      "post": {
+        "operationId": "v2_template_pesquisa_endereco_uf",
+        "tags": [
+          "API Endereço V2"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplateUf"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/endereco/template/uf/cidade": {
+      "post": {
+        "operationId": "v2_template_pesquisa_endereco_uf_cidade",
+        "tags": [
+          "API Endereço V2"
+        ],
+        "summary": "Busca endereço por template",
+        "description": "Essa método aceita acentuação na busca e usa um modelo de aproximação das palavras para contornar erros de ortograficos de nomes e sobrenomes dos endereços.",
+        "requestBody": {
+          "description": "entrada de dados da busca no formato json",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnderecoTemplateUfCidade"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Endereco"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Referer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefererInvalido"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cep": {
+        "type": "object",
+        "properties": {
+          "cep": {
+            "type": "string",
+            "description": "cep",
+            "example": "10010000"
+          },
+          "codigo_ibge": {
+            "type": "string",
+            "description": "IBGE Code",
+            "example": "3550308"
+          },
+          "logradouro": {
+            "type": "string",
+            "description": "Address",
+            "example": "Praça da Sé"
+          },
+          "uf": {
+            "type": "string",
+            "description": "State",
+            "example": "SP"
+          },
+          "cidade": {
+            "type": "string",
+            "description": "City",
+            "example": "São Paulo"
+          },
+          "bairro": {
+            "type": "string",
+            "description": "Neighborhood",
+            "example": "Sé"
+          },
+          "complemento": {
+            "type": "string",
+            "description": "Address complement only for directions",
+            "example": "- lado ímpar"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of CEP São denominados \"completo\" todos os ceps que não precisam de interação manual do usuario para completar o endereço. Ver mais em \"tipo\". São denominados \"incompleto\" todos os ceps que precisam ser completados pelo usuario, pois esse tipo de cep geralmente não devolve os campos \"logradouro/rua\" e \"bairro\". ver mais em \"tipo\".",
+            "example": "completo",
+            "enum": [
+              "completo",
+              "incompleto"
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "description": "cep_logradouro é um cep completo, com todos os campos do endereço fornecidas. cep_localidade \"14740-000\" é um cep incompleto e regularmente conhecido como \"CEP ÚNICO\", pois este cep engloba todo o municipio, pois a cidade ainda nao tem populacao sufieciente para ter o cep catalogado por logradouro. cep_agencia_correios \"61603-970\" é cep das agencias dos correios pelo Brasil. cep_cod_especial \"60150-901\" é o cep grande usuario, e são os ceps destinados a grandes empresas, universidades e outras denominacões que tenham um alto volume de correspondencia, funcionando como uma mini-cidade, neste tipo de cep, o campo \"nome\" trará a denominacao da instituição. cep_caixa_postal_comunitaria \"12918-991\" é um cep incompleto e  geralmente usado apenas para \"correspondencia\", e regularmente \"não é habilitado para entrega de encomendas\" por diversas transportadoras.",
+            "example": "cep_logradouro",
+            "enum": [
+              "cep_logradouro",
+              "cep_localidade",
+              "cep_agencia_correios",
+              "cep_cod_especial",
+              "cep_caixa_postal_comunitaria"
+            ]
+          },
+          "nome": {
+            "type": "string",
+            "description": "Este campo só trará conteudo quando o campo \"tipo\" é igual a \"cep_cod_especial e cep_caixa_postal_comunitaria\". Geralmente opcional para os formularios."
+          }
+        }
+      },
+      "Endereco": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "hits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "_source": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "EnderecoTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "modelo do template de busca",
+            "example": "pesquisa_endereco"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "description": "paginação dos resultados",
+                "example": 0
+              },
+              "size": {
+                "type": "integer",
+                "description": "quantidade de registros a serem exibidos",
+                "example": 10
+              },
+              "query_string": {
+                "type": "string",
+                "description": "termo para busca",
+                "example": "avenida pacaembu"
+              }
+            }
+          }
+        }
+      },
+      "EnderecoTemplateCodigoIbge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "modelo do template de busca",
+            "example": "pesquisa_endereco_por_codigo_ibge"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "description": "paginação dos resultados",
+                "example": 0
+              },
+              "size": {
+                "type": "integer",
+                "description": "quantidade de registros a serem exibidos",
+                "example": 10
+              },
+              "query_string": {
+                "type": "string",
+                "description": "termo para busca no campo logradouro",
+                "example": "avenida pacaembu"
+              },
+              "codigo_ibge": {
+                "type": "string",
+                "description": "filtro para busca",
+                "example": 3550308
+              }
+            }
+          }
+        }
+      },
+      "EnderecoTemplateUfCidade": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "modelo do template de busca",
+            "example": "pesquisa_endereco_por_uf_cidade"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "description": "paginação dos resultados",
+                "example": 0
+              },
+              "size": {
+                "type": "integer",
+                "description": "quantidade de registros a serem exibidos",
+                "example": 10
+              },
+              "query_string": {
+                "type": "string",
+                "description": "termo para busca no campo logradouro",
+                "example": "Av Prof Gioia Martins"
+              },
+              "cidade": {
+                "type": "string",
+                "description": "filtro para busca",
+                "example": "sao paulo"
+              },
+              "uf": {
+                "type": "string",
+                "description": "filtro para busca",
+                "example": "sp"
+              }
+            }
+          }
+        }
+      },
+      "EnderecoTemplateUf": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "modelo do template de busca",
+            "example": "pesquisa_endereco_por_uf"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer",
+                "description": "paginação dos resultados",
+                "example": 0
+              },
+              "size": {
+                "type": "integer",
+                "description": "quantidade de registros a serem exibidos",
+                "example": 10
+              },
+              "query_string": {
+                "type": "string",
+                "description": "termo para busca no campo logradouro",
+                "example": "Av Prof Gioia Martins"
+              },
+              "uf": {
+                "type": "string",
+                "description": "filtro para busca",
+                "example": "sp"
+              }
+            }
+          }
+        }
+      },
+      "Bairros": {
+        "type": "object",
+        "readOnly": true,
+        "properties": {
+          "bairros": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Lista com todos os bairros",
+            "example": [
+              "Andes",
+              "Botafogo",
+              "Centro"
+            ]
+          },
+          "cidade": {
+            "type": "string",
+            "description": "Nome da Cidade",
+            "example": "bebedouro"
+          },
+          "uf": {
+            "type": "string",
+            "description": "todos os nomes dos bairros",
+            "example": "sp"
+          },
+          "hash_key": {
+            "type": "string",
+            "description": "é a chave unica da localidade resultada da junçao dos campos \"uf|cidade\" da base de Cep usando \"shake_128\" com Output Lenght setado em 5 bytes em hexadecimal. \"python3.8\" \"import hashlib; print(hashlib.shake_128(b'SP|Bebedouro').hexdigest(5))\"",
+            "example": "9baa9dd879"
+          },
+          "url_key": {
+            "type": "string",
+            "description": "campo cidade normalizado com lower case e replace dos espaços por \"-\" para ser usado como parte da url",
+            "example": "são-josé-do-rio-preto"
+          },
+          "version": {
+            "type": "integer",
+            "description": "timestamp com ultima atualizacao do dado",
+            "example": 1601851171
+          },
+          "extras": {
+            "type": "array",
+            "description": "reservado para o futuro",
+            "example": [],
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Cidades": {
+        "type": "array",
+        "readOnly": true,
+        "items": {
+          "type": "object",
+          "properties": {
+            "hash_key": {
+              "type": "string",
+              "example": "00bd6c004d"
+            },
+            "url_key": {
+              "type": "string",
+              "example": "aguaí"
+            },
+            "nome": {
+              "type": "string",
+              "example": "Aguaí"
+            }
+          }
+        }
+      },
+      "Estados": {
+        "type": "array",
+        "readOnly": true,
+        "items": {
+          "type": "object",
+          "properties": {
+            "sigla": {
+              "type": "string",
+              "example": "SP"
+            },
+            "nome": {
+              "type": "string",
+              "example": "São Paulo"
+            },
+            "region": {
+              "type": "object",
+              "properties": {
+                "sigla": {
+                  "type": "string",
+                  "example": "SE"
+                },
+                "nome": {
+                  "type": "string",
+                  "example": "Sudeste"
+                }
+              }
+            }
+          }
+        }
+      },
+      "GeolocationCEP": {
+        "type": "object",
+        "properties": {
+          "postal_code": {
+            "type": "string",
+            "description": "cep",
+            "example": "10010000"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "lat": {
+                "type": "number",
+                "example": -23.5502909
+              },
+              "lon": {
+                "type": "number",
+                "example": -46.6341887
+              }
+            },
+            "description": "geo location",
+            "example": {
+              "lat": -23.5502909,
+              "lon": -46.6341887
+            }
+          },
+          "status": {
+            "type": "boolean",
+            "description": "true quando existir geo coodenadas disponiveis para o cep",
+            "example": true
+          }
+        }
+      },
+      "Ibge": {
+        "type": "object",
+        "readOnly": true,
+        "properties": {
+          "codigo_ibge": {
+            "type": "string",
+            "description": "Texto com codigo ibge",
+            "example": "3506102"
+          },
+          "cidade": {
+            "type": "string",
+            "description": "Nome da Cidade",
+            "example": "Bebedouro"
+          },
+          "uf": {
+            "type": "string",
+            "description": "todos os nomes dos bairros",
+            "example": "SP"
+          },
+          "hash_key": {
+            "type": "string",
+            "description": "é a chave unica da localidade resultada da junçao dos campos \"uf|cidade\" da base de Cep usando \"shake_128\" com Output Lenght setado em 5 bytes em hexadecimal. python3 -c \"import hashlib; print(hashlib.shake_128(b'SP|Bebedouro').hexdigest(5))\"",
+            "example": "ce474f7c7f"
+          },
+          "url_key": {
+            "type": "string",
+            "description": "campo cidade normalizado com lower case e replace dos espaços por \"-\" para ser usado como parte da url",
+            "example": "bebedouro"
+          },
+          "extras": {
+            "type": "array",
+            "description": "reservado para o futuro",
+            "example": [],
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Consumo": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "readOnly": true,
+          "properties": {
+            "client": {
+              "type": "string",
+              "description": "client_id",
+              "example": "trial"
+            },
+            "requests": {
+              "type": "integer",
+              "description": "counter",
+              "example": 10001
+            },
+            "year": {
+              "type": "integer",
+              "description": "YYYY",
+              "example": 2018
+            },
+            "month": {
+              "type": "integer",
+              "description": "MM",
+              "example": 10
+            }
+          }
+        }
+      },
+      "CampoInvalido": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "status message",
+            "example": "{field}_invalid"
+          },
+          "status_code": {
+            "type": "integer",
+            "description": "status code",
+            "example": 404
+          },
+          "info": {
+            "type": "string",
+            "description": "info about status",
+            "example": "the key cannot be returned, because does not exist"
+          }
+        }
+      },
+      "RefererInvalido": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "status message",
+            "example": "blocked"
+          },
+          "status_code": {
+            "type": "integer",
+            "description": "status code",
+            "example": 401
+          },
+          "info": {
+            "type": "string",
+            "description": "The header Referer is mandatory, please identify yourself with real data. Choose a plan at www.findcep.com to obtain production credentials.",
+            "example": "The header Referer is mandatory, please identify yourself with real data. Choose a plan at www.findcep.com to obtain production credentials."
+          }
+        }
+      },
+      "Json": {
+        "type": "object"
+      },
+      "CSV": {
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "Referer": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Referer",
+        "description": "Use FID code: E1NHRO71JEONCF"
+      },
+      "Authorization": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Call support to get the authentication key for API Routes"
+      }
+    }
+  },
+  "security": [
+    {
+      "Referer": []
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Endereço pelo CEP com jQuery</title>
+<!-- jQuery 3: preenche o endereço quando o usuário sai do campo de CEP. -->
+<input id="cep" inputmode="numeric" maxlength="9" placeholder="CEP">
+<input id="logradouro" placeholder="Logradouro">
+<input id="bairro" placeholder="Bairro">
+<input id="cidade" placeholder="Cidade">
+<input id="uf" maxlength="2" placeholder="UF">
+<p id="mensagem" role="status"></p>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+  // Não defina o header Referer: o navegador envia o endereço do seu site,
+  // e a consulta funciona quando esse site está cadastrado na sua conta.
+
+  // Ambiente de desenvolvimento, com amostra de 1% dos dados.
+  // Em produção, use o ENDPOINT que chega por e-mail.
+  const ENDPOINT = 'https://example.api.findcep.com';
+
+  function consultar(rota) {
+    return $.ajax({ url: ENDPOINT + rota, dataType: 'json', timeout: 10000 });
+  }
+
+  function buscarCep(cep) {
+    const digitos = String(cep).replace(/\D/g, '');
+    if (digitos.length !== 8) return $.Deferred().reject({ status: 400 }).promise();
+
+    // 404 na base atual: tenta a base de CEPs removidos
+    return consultar(`/v1/cep/${digitos}.json`).catch((xhr) =>
+      xhr.status === 404 ? consultar(`/v1/cep/removido/${digitos}.json`) : $.Deferred().reject(xhr)
+    );
+  }
+
+  const MOTIVOS = {
+    0: 'Sem resposta da API. Verifique a conexão.',
+    400: 'O CEP precisa ter 8 dígitos.',
+    401: 'Este site não está cadastrado na sua conta FindCEP.',
+    404: 'CEP não encontrado.',
+  };
+
+  $('#cep').on('blur', function () {
+    $('#mensagem').text('');
+    buscarCep(this.value)
+      .done((endereco) => {
+        console.log(JSON.stringify(endereco, null, 2));
+        $('#logradouro').val(endereco.logradouro);
+        $('#bairro').val(endereco.bairro);
+        $('#cidade').val(endereco.cidade);
+        $('#uf').val(endereco.uf);
+      })
+      .fail((xhr) => $('#mensagem').text(MOTIVOS[xhr.status] || `Erro HTTP ${xhr.status}`));
+  });
+</script>

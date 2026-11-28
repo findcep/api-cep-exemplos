@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Formulário de endereço pelo CEP</title>
+<!-- Preenche o endereço quando o usuário sai do campo de CEP.
+     Usa a função buscarCep() do arquivo cep.js, ao lado. -->
+<script src="cep.js"></script>
+<form id="endereco">
+  <input id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="CEP">
+  <input id="logradouro" name="logradouro" placeholder="Logradouro">
+  <input id="bairro" name="bairro" placeholder="Bairro">
+  <input id="cidade" name="cidade" placeholder="Cidade">
+  <input id="uf" name="uf" maxlength="2" placeholder="UF">
+  <p id="mensagem" role="status"></p>
+</form>
+
+<script>
+  document.querySelector('#cep').addEventListener('blur', async (evento) => {
+    const mensagem = document.querySelector('#mensagem');
+    mensagem.textContent = '';
+    try {
+      const endereco = await buscarCep(evento.target.value);
+      if (!endereco) {
+        mensagem.textContent = 'CEP não encontrado.';
+        return;
+      }
+      for (const campo of ['logradouro', 'bairro', 'cidade', 'uf']) {
+        document.querySelector(`#${campo}`).value = endereco[campo] ?? '';
+      }
+      // status "incompleto": CEP de cidade com CEP único, sem rua e bairro
+      if (endereco.status === 'incompleto') document.querySelector('#logradouro').focus();
+    } catch (erro) {
+      mensagem.textContent = erro.message;
+    }
+  });
+</script>
